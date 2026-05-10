@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Учебный стенд: Электрооборудование + Панель приборов (вольтметр, фары, новый шрифт)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a2a1a 0%, #051005 100%);
+            font-family: 'Orbitron', 'Segoe UI', 'Roboto', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 15px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* главный контейнер */
+        .simulator {
+            max-width: 1500px;
+            width: 100%;
+            background: #1e2a1e;
+            background-image: radial-gradient(circle at 10% 20%, rgba(80,100,70,0.4) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 64px 64px 48px 48px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+            padding: 20px 25px 35px;
+            border-bottom: 8px solid #ffaa33;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #FFF6D0, #FFD966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+            margin: 0 0 8px;
+            letter-spacing: 2px;
+        }
+        .header p {
+            color: #e0f0c0;
+            background: #1f2a1bcc;
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(2px);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* левая часть - схема подключения (модель) */
+        .scheme-panel {
+            flex: 2;
+            min-width: 280px;
+            background: #121a0e;
+            border-radius: 48px;
+            padding: 20px 15px;
+            box-shadow: inset 0 0 0 2px #5d7a4b, inset 0 0 0 6px #1f2e18, 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .scheme-title {
+            color: #FFE4A0;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            background: #00000066;
+            display: inline-block;
+            width: 100%;
+            border-radius: 30px;
+            padding: 5px;
+        }
+
+        .components-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .comp-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #0f120ccc;
+            border-radius: 60px;
+            padding: 8px 15px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ffcc66;
+        }
+        .comp-name {
+            font-weight: bold;
+            color: #FFE0A0;
+            min-width: 150px;
+            font-size: 1.1rem;
+        }
+        .comp-badge {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .led-sim {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #333;
+            box-shadow: 0 0 2px white;
+            transition: 0.1s linear;
+        }
+        .button-icon {
+            background: #4a4e3c;
+            border: none;
+            color: #FFE0B3;
+            font-size: 0.85rem;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 3px 0 #1e2a0e;
+            font-family: 'Orbitron', monospace;
+        }
+        .button-icon:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e2a0e;
+        }
+        .reset-btn {
+            background: #6f4f2e;
+            color: #ffdebc;
+            padding: 6px 20px;
+            border-radius: 50px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* ========== ПАНЕЛЬ ПРИБОРОВ ========== */
+        .instrument-cluster {
+            flex: 2;
+            min-width: 520px;
+            background: #070e05;
+            border-radius: 44px;
+            padding: 18px 12px;
+            box-shadow: 0 15px 30px black, inset 0 1px 3px rgba(255,255,200,0.2);
+            transition: background-color 0.1s ease;
+        }
+        .instrument-cluster.backlight-on {
+            background: #172012;
+            box-shadow: 0 0 0 2px #ffcc66, inset 0 0 20px #ffdd8844;
+        }
+
+        .gauge-modern {
+            background: #0d1308;
+            border-radius: 36px;
+            padding: 12px;
+            box-shadow: inset 0 0 0 1px #5a724a, 0 5px 12px black;
+        }
+
+        .gauges-row {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .round-gauge {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            background: #010101;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px #3a3f2e, inset 0 0 20px rgba(0,0,0,0.8);
+            margin: 0 auto;
+        }
+        .gauge-label-center {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #ffde9e;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            background: #00000077;
+            width: fit-content;
+            margin: 0 auto;
+            padding: 2px 8px;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        .digital-value {
+            position: absolute;
+            top: 40%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffdd88;
+            font-family: 'Orbitron', monospace;
+            background: #000000aa;
+            width: 70px;
+            margin: 0 auto;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        .small-gauges {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        .small-round {
+            position: relative;
+            width: 110px;
+            height: 110px;
+        }
+        .warning-lamps-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            background: #1d2219;
+            border-radius: 48px;
+            padding: 15px 12px;
+            margin: 20px 0 12px;
+        }
+        .lamp-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+        .lamp-bulb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #2d2d2d;
+            margin-bottom: 6px;
+            transition: 0.05s linear;
+            box-shadow: inset 0 1px 2px black;
+        }
+        .lamp-label {
+            font-size: 0.65rem;
+            color: #ddd;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+        }
+        .odometer-panel {
+            background: #020502;
+            border-radius: 28px;
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: #e6ffb3;
+            background: #0c1308;
+            border: 1px solid #7e9a5e;
+            margin-top: 15px;
+        }
+        .voltmeter-panel {
+            background: #0f1a0a;
+            border-radius: 32px;
+            padding: 8px 15px;
+            text-align: center;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            color: #cfff80;
+            border: 1px solid #ffcc66;
+            margin-top: 10px;
+        }
+        /* Визуализация фар (перед и зад) */
+        .car-lights {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+            background: #0c0f08;
+            border-radius: 36px;
+            padding: 12px;
+        }
+        .light-box {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 28px;
+            background: #1e2618;
+        }
+        .light-bulb-front, .light-bulb-rear {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: #2a2a2a;
+            transition: 0.1s;
+            box-shadow: inset 0 0 5px black;
+        }
+        .light-label {
+            color: #ddd;
+            margin-top: 6px;
+            font-size: 0.7rem;
+        }
+        .footnote {
+            margin-top: 35px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #d8e0a8;
+        }
+        @media (max-width: 100px) {
+            .round-gauge { width: 160px; height: 160px; }
+            .small-round { width: 90px; height: 90px; }
+            .comp-name { font-size: 0.8rem; min-width: 110px; }
+        }
+    </style>
+</head>
+<body>
+<div class="simulator" id="appMain">
+    <div class="header">
+        <h1>🔧 Учебный стенд: Электрооборудование + Панель приборов</h1>
+        <p>Вольтметр на генераторе | ФАРЫ + ГАБАРИТЫ (подсветка панели) | Шрифт Orbitron</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- ЛЕВАЯ ПАНЕЛЬ: СХЕМА -->
+        <div class="scheme-panel">
+            <div class="scheme-title">⚡ ЭЛЕКТРОСХЕМА МОДЕЛИ</div>
+            <div class="components-grid">
+                <div class="comp-row"><span class="comp-name">🔋 Аккумулятор (12В)</span><div class="comp-badge"><div class="led-sim" id="ledBattery" style="background:#44ff44;"></div><span>✔ источник</span></div></div>
+                <div class="comp-row"><span class="comp-name">🔑 Замок зажигания</span><div class="comp-badge"><div class="led-sim" id="ledIgnition"></div><button class="button-icon" id="btnIgnition">ВКЛ/ВЫКЛ</button></div></div>
+                <div class="comp-row"><span class="comp-name">💡 Габарит / Фары</span><div class="comp-badge"><div class="led-sim" id="ledMarker"></div><button class="button-icon" id="btnParkLights">ГАБАРИТЫ</button><button class="button-icon" id="btnHeadlights">+ ФАРЫ</button></div></div>
+                <div class="comp-row"><span class="comp-name">🔄 Повороты / Аварийка</span><div class="comp-badge"><div class="led-sim" id="ledTurnLeft"></div><div class="led-sim" id="ledTurnRight"></div><button class="button-icon" id="btnTurnLeft">◀ ЛЕВ</button><button class="button-icon" id="btnTurnRight">ПРАВ ▶</button><button class="button-icon" id="btnHazard">⚠️ АВАР.</button><button class="button-icon" id="btnTurnOff">OFF</button></div></div>
+                <div class="comp-row"><span class="comp-name">📢 Звуковой сигнал</span><div class="comp-badge"><div class="led-sim" id="ledHorn"></div><button class="button-icon" id="btnHorn">ГУДОК</button></div></div>
+                <div class="comp-row"><span class="comp-name">⚙ Стартер (пуск)</span><div class="comp-badge"><div class="led-sim" id="ledStarter"></div><button class="button-icon" id="btnStarter">ПУСК ДВИГ.</button></div></div>
+                <div class="comp-row"><span class="comp-name">🔌 ГЕНЕРАТОР + ВОЛЬТМЕТР</span><div class="comp-badge"><div class="led-sim" id="ledGenerator"></div><span id="genStatusText">⚪ не активен</span></div></div>
+                <div class="comp-row"><span class="comp-name">🎇 Свеча зажигания</span><div class="comp-badge"><div class="led-sim" id="ledSpark"></div><span id="sparkText">—</span></div></div>
+                <div class="voltmeter-panel" id="voltmeterDisplay">⚡ Напряжение генератора: 0.0 В</div>
+            </div>
+            <div style="text-align:center; margin-top:15px;">
+                <button id="resetAllBtn" class="reset-btn">⟳ ПОЛНЫЙ СБРОС</button>
+                <button id="gasBtn" class="button-icon" style="margin-left:8px;">⛽ ГАЗ (обороты)</button>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ: ПРИБОРЫ -->
+        <div class="instrument-cluster" id="dashboardPanel">
+            <div class="gauge-modern">
+                <div class="gauges-row" style="justify-content:center; gap:20px; flex-wrap:wrap;">
+                    <!-- СПИДОМЕТР -->
+                    <div class="round-gauge">
+                        <canvas id="speedCanvas" width="200" height="200"></canvas>
+                        <div class="digital-value" id="speedDigital">0</div>
+                        <div class="gauge-label-center">km/h</div>
+                    </div>
+                    <!-- ТАХОМЕТР -->
+                    <div class="round-gauge">
+                        <canvas id="tachoCanvas" width="200" height="200"></canvas>
+                        <div class="digital-value" id="tachoDigital">0</div>
+                        <div class="gauge-label-center">x100 rpm</div>
+                    </div>
+                </div>
+
+                <div class="small-gauges">
+                    <div class="small-round round-gauge" style="width:110px;height:110px;">
+                        <canvas id="tempCanvas" width="110" height="110"></canvas>
+                        <div class="digital-value" style="font-size:0.8rem; top:45%;" id="tempDigital">90</div>
+                        <div class="gauge-label-center" style="bottom:12px; font-size:0.6rem;">°C</div>
+                    </div>
+                    <div class="small-round round-gauge" style="width:110px;height:110px;">
+                        <canvas id="fuelCanvas" width="110" height="110"></canvas>
+                        <div class="digital-value" style="font-size:0.8rem; top:45%;" id="fuelDigital">48</div>
+                        <div class="gauge-label-center" style="bottom:12px; font-size:0.6rem;">Л</div>
+                    </div>
+                </div>
+
+                <!-- КОНТРОЛЬНЫЕ ЛАМПЫ -->
+                <div class="warning-lamps-area">
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampCharge"></div><span class="lamp-label">АКБ</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampOilPress"></div><span class="lamp-label">OIL</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampBrake"></div><span class="lamp-label">BRAKE</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampCheck"></div><span class="lamp-label">CHECK</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampTurnIndicator"></div><span class="lamp-label">◄ TURN ►</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampHighBeam"></div><span class="lamp-label">FAR</span></div>
+                    <div class="lamp-icon"><div class="lamp-bulb" id="lampAbs"></div><span class="lamp-label">ABS</span></div>
+                </div>
+
+                <!-- ВИЗУАЛИЗАЦИЯ ФАР (передние и задние огни) -->
+                <div class="car-lights">
+                    <div class="light-box"><div class="light-bulb-front" id="frontLightLeft"></div><div class="light-label">Передняя фара (левая)</div></div>
+                    <div class="light-box"><div class="light-bulb-front" id="frontLightRight"></div><div class="light-label">Передняя фара (правая)</div></div>
+                    <div class="light-box"><div class="light-bulb-rear" id="rearLightLeft"></div><div class="light-label">Задний фонарь (лев)</div></div>
+                    <div class="light-box"><div class="light-bulb-rear" id="rearLightRight"></div><div class="light-label">Задний фонарь (прав)</div></div>
+                </div>
+
+                <div class="odometer-panel">
+                    <span>📟 ODO: <span id="odoValue">124536</span> km</span>
+                    <span>🔄 TRIP: <span id="tripValue">215.6</span> km</span>
+                </div>
+                <div style="font-size:0.7rem; text-align:center; margin-top:8px; color:#d5ffa0;">
+                    🚦 ВКЛЮЧИТЕ ГАБАРИТЫ → загораются задние огни + подсветка панели. Включите ФАРЫ → передние фары + лампа дальнего света.
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footnote">
+        ✅ Двигатель запускается сразу при включённом зажигании и нажатии «ПУСК» (лок убран). Генератор вырабатывает напряжение, вольтметр отображает ~14.2 В при работе двигателя.
+    </div>
+</div>
+
+<script>
+    // ---- СОСТОЯНИЯ ----
+    let ignitionOn = false;
+    let engineRunning = false;
+    let parkingLightsOn = false;
+    let headlightsOn = false;
+    let hazardActive = false;
+    let turnActive = null;
+    let hornPressed = false;
+    let generatorVoltage = 0;
+    let currentSpeed = 0;
+    let currentRpm = 0;
+    let engineTemp = 30;
+    let fuelLevel = 48;
+    let odo = 124536;
+    let trip = 215.6;
+    let gasPedal = false;  // для поднятия оборотов
+
+    // DOM элементы (левая панель)
+    const ledIgnition = document.getElementById('ledIgnition');
+    const ledMarker = document.getElementById('ledMarker');
+    const ledTurnLeft = document.getElementById('ledTurnLeft');
+    const ledTurnRight = document.getElementById('ledTurnRight');
+    const ledHorn = document.getElementById('ledHorn');
+    const ledStarter = document.getElementById('ledStarter');
+    const ledGenerator = document.getElementById('ledGenerator');
+    const ledSpark = document.getElementById('ledSpark');
+    const sparkTextSpan = document.getElementById('sparkText');
+    const genStatusText = document.getElementById('genStatusText');
+    const voltmeterSpan = document.getElementById('voltmeterDisplay');
+    
+    // Панель (Canvas + элементы)
+    const speedCanvas = document.getElementById('speedCanvas');
+    const tachoCanvas = document.getElementById('tachoCanvas');
+    const tempCanvas = document.getElementById('tempCanvas');
+    const fuelCanvas = document.getElementById('fuelCanvas');
+    const speedCtx = speedCanvas.getContext('2d');
+    const tachoCtx = tachoCanvas.getContext('2d');
+    const tempCtx = tempCanvas.getContext('2d');
+    const fuelCtx = fuelCanvas.getContext('2d');
+    const lampCharge = document.getElementById('lampCharge');
+    const lampOilPress = document.getElementById('lampOilPress');
+    const lampBrake = document.getElementById('lampBrake');
+    const lampCheck = document.getElementById('lampCheck');
+    const lampTurnIndicator = document.getElementById('lampTurnIndicator');
+    const lampHighBeam = document.getElementById('lampHighBeam');
+    const lampAbs = document.getElementById('lampAbs');
+    const odoSpan = document.getElementById('odoValue');
+    const tripSpan = document.getElementById('tripValue');
+    const speedDigital = document.getElementById('speedDigital');
+    const tachoDigital = document.getElementById('tachoDigital');
+    const tempDigital = document.getElementById('tempDigital');
+    const fuelDigital = document.getElementById('fuelDigital');
+    const dashboardDiv = document.getElementById('dashboardPanel');
+    // световые элементы фар
+    const frontLeft = document.getElementById('frontLightLeft');
+    const frontRight = document.getElementById('frontLightRight');
+    const rearLeft = document.getElementById('rearLightLeft');
+    const rearRight = document.getElementById('rearLightRight');
+
+    function drawGauge(ctx, width, height, value, minVal, maxVal, startAngleDeg, endAngleDeg) {
+        const centerX = width/2, centerY = height/2;
+        const radius = width * 0.38;
+        ctx.clearRect(0, 0, width, height);
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius+5, 0, 2*Math.PI);
+        ctx.fillStyle = '#030503';
+        ctx.fill();
+        ctx.strokeStyle = '#aabb88';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        for (let i = 0; i <= 10; i++) {
+            let angle = startAngleDeg + (i/10)*(endAngleDeg-startAngleDeg);
+            let rad = angle * Math.PI/180;
+            let x1 = centerX + (radius-8)*Math.cos(rad);
+            let y1 = centerY + (radius-8)*Math.sin(rad);
+            let x2 = centerX + (radius)*Math.cos(rad);
+            let y2 = centerY + (radius)*Math.sin(rad);
+            ctx.beginPath();
+            ctx.moveTo(x1,y1);
+            ctx.lineTo(x2,y2);
+            ctx.strokeStyle = '#bbaa77';
+            ctx.stroke();
+        }
+        let norm = Math.min(1, Math.max(0, (value - minVal)/(maxVal - minVal)));
+        let angleDeg = startAngleDeg + norm*(endAngleDeg-startAngleDeg);
+        let rad = angleDeg * Math.PI/180;
+        let arrowLen = radius-5;
+        let headX = centerX + arrowLen*Math.cos(rad);
+        let headY = centerY + arrowLen*Math.sin(rad);
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(headX, headY);
+        ctx.strokeStyle = '#ffaa44';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 5, 0, 2*Math.PI);
+        ctx.fillStyle = '#ffcc77';
+        ctx.fill();
+    }
+
+    function drawAllGauges() {
+        drawGauge(speedCtx, 200, 200, Math.min(180, Math.max(0, currentSpeed)), 0, 180, 135, 405);
+        drawGauge(tachoCtx, 200, 200, Math.min(80, Math.max(0, currentRpm/100)), 0, 80, 135, 405);
+        drawGauge(tempCtx, 110, 110, Math.min(130, Math.max(0, engineTemp)), 0, 130, 135, 405);
+        drawGauge(fuelCtx, 110, 110, Math.min(60, Math.max(0, fuelLevel)), 0, 60, 135, 405);
+        speedDigital.innerText = Math.floor(currentSpeed);
+        tachoDigital.innerText = Math.floor(currentRpm/100);
+        tempDigital.innerText = Math.floor(engineTemp);
+        fuelDigital.innerText = Math.floor(fuelLevel);
+    }
+
+    function updateSystem() {
+        const genActive = engineRunning;
+        generatorVoltage = genActive ? (currentRpm > 500 ? 14.2 : 13.8) : 0;
+        if (genActive) {
+            ledGenerator.style.background = '#55ff99';
+            genStatusText.innerText = '✅ активен';
+            ledSpark.style.background = '#ffcc44';
+            sparkTextSpan.innerText = '⚡ ВЫСОКОЕ НАПРЯЖЕНИЕ';
+        } else {
+            ledGenerator.style.background = '#2c2c2c';
+            genStatusText.innerText = '❌ не активен';
+            ledSpark.style.background = '#212121';
+            sparkTextSpan.innerText = '— нет искры —';
+        }
+        voltmeterSpan.innerHTML = `⚡ Напряжение генератора: ${generatorVoltage.toFixed(1)} В`;
+        ledIgnition.style.background = ignitionOn ? '#ffaa33' : '#333';
+        
+        // Подсветка панели от габаритов
+        const backlightActive = (parkingLightsOn || headlightsOn) && ignitionOn;
+        if (backlightActive) dashboardDiv.classList.add('backlight-on');
+        else dashboardDiv.classList.remove('backlight-on');
+        
+        // Габариты и фары: визуализация фар
+        const parkingActive = parkingLightsOn && ignitionOn;
+        const headActive = headlightsOn && ignitionOn && parkingLightsOn;
+        // Задние фонари: горят при габаритах или фарах
+        const rearActive = parkingActive || headActive;
+        rearLeft.style.background = rearActive ? '#ff4444' : '#2a2a2a';
+        rearRight.style.background = rearActive ? '#ff4444' : '#2a2a2a';
+        rearLeft.style.boxShadow = rearActive ? '0 0 12px red' : 'none';
+        rearRight.style.boxShadow = rearActive ? '0 0 12px red' : 'none';
+        // Передние фары: только при headActive
+        frontLeft.style.background = headActive ? '#ffffaa' : '#2a2a2a';
+        frontRight.style.background = headActive ? '#ffffaa' : '#2a2a2a';
+        frontLeft.style.boxShadow = headActive ? '0 0 16px #ffcc88' : 'none';
+        frontRight.style.boxShadow = headActive ? '0 0 16px #ffcc88' : 'none';
+        
+        ledMarker.style.background = parkingActive ? '#88ff88' : '#333';
+        lampHighBeam.style.background = headActive ? '#aaffff' : '#2c2c2c';
+        
+        // Аварийка и повороты
+        let leftBlink = false, rightBlink = false;
+        if (hazardActive && ignitionOn) {
+            let blink = Math.floor(Date.now() / 400) % 2 === 0;
+            leftBlink = blink; rightBlink = blink;
+        } else if (turnActive === 'left' && ignitionOn) {
+            leftBlink = true; rightBlink = false;
+        } else if (turnActive === 'right' && ignitionOn) {
+            leftBlink = false; rightBlink = true;
+        }
+        ledTurnLeft.style.background = leftBlink ? '#ffaa33' : '#4a2e1a';
+        ledTurnRight.style.background = rightBlink ? '#ffaa33' : '#4a2e1a';
+        lampTurnIndicator.style.background = (leftBlink || rightBlink) ? '#ffaa44' : '#2c2c2c';
+        
+        // Лампа заряда АКБ: горит при зажигании + неработающем генераторе
+        const chargeAlert = ignitionOn && !engineRunning;
+        lampCharge.style.background = chargeAlert ? '#ff8833' : (engineRunning ? '#2f6f2f' : '#2c2c2c');
+        lampOilPress.style.background = (ignitionOn && !engineRunning) ? '#ff6633' : '#2c2c2c';
+        lampCheck.style.background = (ignitionOn && !engineRunning) ? '#ffaa44' : '#2c2c2c';
+        
+        // Одометр
+        if (engineRunning && currentSpeed > 5) {
+            let delta = (currentSpeed / 3600) * 1.1;
+            odo += delta; trip += delta;
+            odoSpan.innerText = Math.floor(odo);
+            tripSpan.innerText = trip.toFixed(1);
+        }
+        if (engineRunning) engineTemp = Math.min(95, engineTemp + 0.1);
+        else if (ignitionOn) engineTemp = Math.max(25, engineTemp - 0.08);
+        else engineTemp = 25;
+        if (engineRunning && currentSpeed > 20) fuelLevel = Math.max(0, fuelLevel - 0.0006);
+        drawAllGauges();
+    }
+
+    // Динамика оборотов и скорости
+    function dynamics() {
+        if (ignitionOn) {
+            if (engineRunning) {
+                if (gasPedal) currentRpm = Math.min(6800, currentRpm + 70);
+                else currentRpm = Math.max(800, currentRpm - 25);
+                currentSpeed = currentRpm * 0.028;
+                if (currentSpeed > 185) currentSpeed = 185;
+            } else {
+                if (gasPedal) currentRpm = Math.min(3500, currentRpm + 45);
+                else currentRpm = Math.max(0, currentRpm - 20);
+                currentSpeed = 0;
+            }
+        } else {
+            currentRpm = Math.max(0, currentRpm - 18);
+            currentSpeed = 0;
+        }
+        updateSystem();
+    }
+    
+    // Запуск двигателя (лок убран)
+    function startEngine() {
+        if (!ignitionOn) { alert("Включите зажигание!"); return false; }
+        if (engineRunning) { alert("Двигатель уже работает"); return false; }
+        ledStarter.style.background = '#ff8844';
+        setTimeout(() => ledStarter.style.background = '#333', 500);
+        engineRunning = true;
+        currentRpm = 950;
+        updateSystem();
+        return true;
+    }
+    
+    function fullReset() {
+        engineRunning = false;
+        ignitionOn = false;
+        parkingLightsOn = false;
+        headlightsOn = false;
+        hazardActive = false;
+        turnActive = null;
+        currentSpeed = 0;
+        currentRpm = 0;
+        engineTemp = 25;
+        fuelLevel = 48;
+        updateSystem();
+    }
+    
+    function playHorn() {
+        if (!ignitionOn) { alert("Включите зажигание"); return; }
+        ledHorn.style.background = '#ff4444';
+        setTimeout(() => ledHorn.style.background = '#333', 200);
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.value = 490;
+            gain.gain.value = 0.13;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+            osc.stop(audioCtx.currentTime + 0.3);
+            audioCtx.resume();
+        } catch(e) {}
+    }
+    
+    // Кнопки
+    document.getElementById('btnIgnition').onclick = () => { if(!engineRunning) ignitionOn = !ignitionOn; else alert("Сбросьте систему"); updateSystem(); };
+    document.getElementById('btnParkLights').onclick = () => { if(!ignitionOn){ alert("Зажигание выкл"); return;} parkingLightsOn = !parkingLightsOn; if(!parkingLightsOn) headlightsOn=false; updateSystem(); };
+    document.getElementById('btnHeadlights').onclick = () => { if(!ignitionOn || !parkingLightsOn) { alert("Сначала включите габариты!"); return;} headlightsOn = !headlightsOn; updateSystem(); };
+    document.getElementById('btnTurnLeft').onclick = () => { if(!ignitionOn) return; hazardActive=false; turnActive = (turnActive==='left'? null:'left'); updateSystem(); };
+    document.getElementById('btnTurnRight').onclick = () => { if(!ignitionOn) return; hazardActive=false; turnActive = (turnActive==='right'? null:'right'); updateSystem(); };
+    document.getElementById('btnHazard').onclick = () => { if(!ignitionOn) return; hazardActive = !hazardActive; if(hazardActive) turnActive=null; updateSystem(); };
+    document.getElementById('btnTurnOff').onclick = () => { turnActive=null; hazardActive=false; updateSystem(); };
+    document.getElementById('btnHorn').onclick = playHorn;
+    document.getElementById('btnStarter').onclick = startEngine;
+    document.getElementById('resetAllBtn').onclick = fullReset;
+    const gasButton = document.getElementById('gasBtn');
+    gasButton.onmousedown = () => { gasPedal = true; };
+    gasButton.onmouseup = () => { gasPedal = false; };
+    gasButton.onmouseleave = () => { gasPedal = false; };
+    
+    setInterval(dynamics, 70);
+    function setCanvasSize() {
+        speedCanvas.width = 200; speedCanvas.height = 200;
+        tachoCanvas.width = 200; tachoCanvas.height = 200;
+        tempCanvas.width = 110; tempCanvas.height = 110;
+        fuelCanvas.width = 110; fuelCanvas.height = 110;
+        drawAllGauges();
+    }
+    setCanvasSize();
+    fullReset();
+</script>
+</body>
+</html>
